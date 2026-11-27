@@ -14,6 +14,7 @@ use Hryvinskyi\FreeGift\Domain\GiftLine;
 use Hryvinskyi\FreeGift\Domain\GiftLineFactoryInterface;
 use Hryvinskyi\FreeGift\Domain\ReconciliationPlanner;
 use Hryvinskyi\FreeGiftApi\Api\GiftItemIdentifierInterface;
+use Hryvinskyi\FreeGiftApi\Api\GiftsEnabledInterface;
 use Hryvinskyi\FreeGiftApi\Api\QuoteGiftStateInterface;
 use Magento\Quote\Model\Quote;
 use Magento\Quote\Model\Quote\Item;
@@ -22,14 +23,15 @@ use Magento\Quote\Model\Quote\Item;
  * Reconciles the gift lines of a cart with what its address earns
  *
  * The address is the billing address of a virtual cart and the shipping address of any other. A cart shipped to several
- * addresses earns no gift: every gift line, and every line added again from a past gift, leaves it, whatever quantity
- * it was given, and the cart stores no spent amount; once it ships to one address again it earns as any other cart
- * does. A cart without lines stores no spent amount either. A gift line whose product can no longer be sold, or that
- * carries an error, leaves first, so it never blocks the checkout; it comes back only when the gift can be added again.
- * A line added again from a past gift, by a reorder or from a wish list, leaves too, so a past gift is never charged;
- * the cart gets its own gift line when it earns one. Such a line is not taken as a gift line: without the gift option,
- * a later add of the same product by the shopper would merge into it. Neither removal counts as a gift the shopper
- * declined. A gift of a rule the shopper declined is not added again. The spent amounts and the declined rules are
+ * addresses, and a cart of a store view where free gifts are off, earns no gift: every gift line, and every line that
+ * carries a past gift's mark, leaves it, whatever quantity it was given, and the cart stores no spent amount; once it
+ * ships to one address again, or its store view gives free gifts again, it earns as any other cart does. A cart
+ * without lines stores no spent amount either. A gift line whose product can no longer be sold, or that carries an
+ * error, leaves first, so it never blocks the checkout; it comes back only when the gift can be added again. A line
+ * that carries a past gift's mark leaves too, so a past gift is never charged: such a request is refused when it is
+ * added, and a line that reached the cart another way still goes. The cart gets its own gift line when it earns one.
+ * Such a line is not taken as a gift line: without the gift option, a later add of the same product by the shopper
+ * would merge into it. No removal counts as a gift the shopper declined. A gift of a rule the shopper declined is not added again. The spent amounts and the declined rules are
  * stored on the cart whether or not its lines change.
  */
 class GiftReconciler implements GiftReconcilerInterface
@@ -37,12 +39,13 @@ class GiftReconciler implements GiftReconcilerInterface
     /**
      * @param EarnedGiftsInterface $earnedGifts Spent amounts and earned gifts of an address
      * @param GiftItemIdentifierInterface $giftItemIdentifier Tells gift lines from bought lines
-     * @param GiftBuyRequestInterface $giftBuyRequest Tells a line added again from a past gift
+     * @param GiftBuyRequestInterface $giftBuyRequest Tells a line that carries a past gift's mark
      * @param QuoteGiftStateInterface $giftState Reads the declined gift rules of the cart
      * @param QuoteGiftStateWriterInterface $giftStateWriter Stores the gift state of the cart
      * @param GiftLineFactoryInterface $giftLineFactory Creates the planner's view of a gift line
      * @param ReconciliationPlanner $planner Plans the changes to the gift lines
      * @param GiftLineWriterInterface $giftLineWriter Applies the changes to the cart
+     * @param GiftsEnabledInterface $giftsEnabled Tells whether the cart's store view gives free gifts
      */
     public function __construct(
         private readonly EarnedGiftsInterface $earnedGifts,
@@ -52,7 +55,8 @@ class GiftReconciler implements GiftReconcilerInterface
         private readonly QuoteGiftStateWriterInterface $giftStateWriter,
         private readonly GiftLineFactoryInterface $giftLineFactory,
         private readonly ReconciliationPlanner $planner,
-        private readonly GiftLineWriterInterface $giftLineWriter
+        private readonly GiftLineWriterInterface $giftLineWriter,
+        private readonly GiftsEnabledInterface $giftsEnabled
     ) {
     }
 
@@ -61,7 +65,7 @@ class GiftReconciler implements GiftReconcilerInterface
      */
     public function acceptsGiftLines(Quote $quote): bool
     {
-        return !$quote->getIsMultiShipping();
+        return !$quote->getIsMultiShipping() && $this->giftsEnabled->inStore((int)$quote->getStoreId());
     }
 
     /**
@@ -120,7 +124,7 @@ class GiftReconciler implements GiftReconcilerInterface
     }
 
     /**
-     * Remove every gift line of the cart and every line added again from a past gift
+     * Remove every gift line of the cart and every line that carries a past gift's mark
      *
      * @param Quote $quote Cart
      * @return bool Whether a line was removed

@@ -15,6 +15,7 @@ use Magento\Catalog\Api\ProductRepositoryInterface;
 use Magento\Catalog\Model\Product;
 use Magento\Catalog\Test\Fixture\Product as ProductFixture;
 use Magento\CatalogInventory\Api\StockRegistryInterface;
+use Magento\Framework\App\Config\MutableScopeConfigInterface;
 use Magento\Checkout\Api\Data\TotalsInformationInterface;
 use Magento\Checkout\Api\TotalsInformationManagementInterface;
 use Magento\Checkout\Test\Fixture\SetBillingAddress as SetBillingAddressFixture;
@@ -30,6 +31,7 @@ use Magento\Quote\Test\Fixture\GuestCart as GuestCartFixture;
 use Magento\Sales\Api\Data\OrderItemInterface;
 use Magento\SalesRule\Model\Rule;
 use Magento\SalesRule\Test\Fixture\Rule as RuleFixture;
+use Magento\Store\Model\ScopeInterface;
 use Magento\Tax\Test\Fixture\TaxRate as TaxRateFixture;
 use Magento\Tax\Test\Fixture\TaxRule as TaxRuleFixture;
 use Magento\TestFramework\Fixture\AppArea;
@@ -239,6 +241,46 @@ class GiftLinesTest extends TestCase
 
         $quote = $this->activeCart($cartId);
         $quote->setIsMultiShipping(0);
+        $quote->setData('totals_collected_flag', false);
+        $this->cartRepository()->save($quote);
+
+        self::assertSame(1.0, (float)$this->onlyGiftLine($this->storedCart($cartId))->getQty());
+    }
+
+    /**
+     * @return void
+     */
+    #[
+        DataFixture(ProductFixture::class, self::GIFT, 'gift'),
+        DataFixture(ProductFixture::class, self::TEN_POUNDS, 'product'),
+        DataFixture(RuleFixture::class, self::GIFT_RULE, 'gift_rule'),
+        DataFixture(GuestCartFixture::class, as: 'cart'),
+        DataFixture(AddProductToCartFixture::class, ['cart_id' => '$cart.id$', 'product_id' => '$product.id$', 'qty' => 7]),
+        DataFixture(SetShippingAddressFixture::class, ['cart_id' => '$cart.id$'])
+    ]
+    public function testACartOfAStoreViewWithoutFreeGiftsHoldsNoGiftUntilTheStoreViewGivesThemAgain(): void
+    {
+        $cartId = $this->fixtureId('cart');
+        self::assertSame(1.0, (float)$this->onlyGiftLine($this->storedCart($cartId))->getQty(), 'The cart earns a gift.');
+
+        $this->switchFreeGifts(false);
+        $quote = $this->activeCart($cartId);
+        $quote->setData('totals_collected_flag', false);
+        $this->cartRepository()->save($quote);
+
+        $stored = $this->storedCart($cartId);
+        self::assertSame(
+            [[$this->fixtureValue('product', 'sku'), 10.0]],
+            array_map(
+                fn (Item $line): array => [(string)$line->getSku(), $this->amount($line->getPrice())],
+                $this->visibleLines($stored)
+            ),
+            'The cart holds only the bought line, at its price.'
+        );
+        self::assertSame([], $this->giftState()->spentOf($stored));
+
+        $this->switchFreeGifts(true);
+        $quote = $this->activeCart($cartId);
         $quote->setData('totals_collected_flag', false);
         $this->cartRepository()->save($quote);
 
@@ -488,5 +530,19 @@ class GiftLinesTest extends TestCase
             QuoteGiftStateInterface::class,
             Bootstrap::getObjectManager()->get(QuoteGiftStateInterface::class)
         );
+    }
+
+    /**
+     * Switch free gifts on or off for the default store view
+     *
+     * @param bool $enabled Whether the store view gives free gifts
+     * @return void
+     */
+    private function switchFreeGifts(bool $enabled): void
+    {
+        $this->object(
+            MutableScopeConfigInterface::class,
+            Bootstrap::getObjectManager()->get(MutableScopeConfigInterface::class)
+        )->setValue('free_gift/general/enabled', $enabled ? '1' : '0', ScopeInterface::SCOPE_STORE, 'default');
     }
 }

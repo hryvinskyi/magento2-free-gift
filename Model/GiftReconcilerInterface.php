@@ -17,7 +17,8 @@ use Magento\Quote\Model\Quote;
 interface GiftReconcilerInterface
 {
     /**
-     * Check whether the cart may hold gift lines at all; a cart shipped to several addresses holds none
+     * Check whether the cart may hold gift lines at all; a cart shipped to several addresses, or of a store view where
+     * free gifts are off, holds none
      *
      * @param Quote $quote Cart
      * @return bool

@@ -1,3 +1,4 @@
 "The gift SKUs of cart price rule %1 could not be saved.","The gift SKUs of cart price rule %1 could not be saved."
 "The free gift cannot be changed.","The free gift cannot be changed."
 "Discount Qty Step (Buy X) is the amount to spend per step and must be a whole amount for a free gift rule.","Discount Qty Step (Buy X) is the amount to spend per step and must be a whole amount for a free gift rule."
+"%1 was a free gift of an earlier order. The cart adds its free gift again when it earns one.","%1 was a free gift of an earlier order. The cart adds its free gift again when it earns one."

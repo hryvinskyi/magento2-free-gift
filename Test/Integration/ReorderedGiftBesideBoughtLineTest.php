@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * A reorder of an order that holds both a bought unit and the gift of one product keeps them apart: the bought unit
- * comes back at its price, the past gift does not come back, and the cart holds the gift line it earns. A rule gives
+ * comes back at its price, the past gift is refused without touching it, and the cart holds the gift line it earns. A rule gives
  * one gift of 14.99 for every 70.00 spent; the order holds an item of 70.00, a bought gift product and the gift, in
  * the order each test names.
  */

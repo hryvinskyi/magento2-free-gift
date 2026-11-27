@@ -9,15 +9,17 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\FreeGift\Model;
 
+use Hryvinskyi\FreeGiftApi\Api\PastGiftMarkInterface;
 use Magento\Framework\DataObject;
 use Magento\Framework\Serialize\SerializerInterface;
 use Magento\Quote\Model\Quote\Item\AbstractItem;
 
 /**
- * Reads the gift rule from a request to add a product, or from a line's stored request, the `info_buyRequest` option
+ * Reads the past gift's rule from a request to add a product, or from a line's stored request, the `info_buyRequest`
+ * option
  *
- * The gift rule travels in the request under the same key as the gift line's own option. A line without a stored
- * request, or whose request cannot be read, names no gift rule.
+ * Every registered mark is asked: the mark of this module's own gift lines and any mark another module contributes.
+ * A line without a stored request, or whose request cannot be read, names no gift rule.
  */
 class GiftBuyRequest implements GiftBuyRequestInterface
 {
@@ -28,9 +30,11 @@ class GiftBuyRequest implements GiftBuyRequestInterface
 
     /**
      * @param SerializerInterface $serializer Decodes the stored request
+     * @param PastGiftMarkInterface $pastGiftMark Finds a past gift's mark in the fields of a request
      */
     public function __construct(
-        private readonly SerializerInterface $serializer
+        private readonly SerializerInterface $serializer,
+        private readonly PastGiftMarkInterface $pastGiftMark
     ) {
     }
 
@@ -50,7 +54,7 @@ class GiftBuyRequest implements GiftBuyRequestInterface
             return null;
         }
 
-        return is_array($request) ? $this->ruleIdIn($request) : null;
+        return is_array($request) ? $this->pastGiftMark->ruleIdIn($request) : null;
     }
 
     /**
@@ -60,24 +64,6 @@ class GiftBuyRequest implements GiftBuyRequestInterface
     {
         $fields = $request->getData();
 
-        return is_array($fields) ? $this->ruleIdIn($fields) : null;
-    }
-
-    /**
-     * Read the gift rule from the fields of a request
-     *
-     * @param array<mixed> $request Fields of the request
-     * @return int|null The rule id, or null when the request names none or names anything but a positive whole number
-     */
-    private function ruleIdIn(array $request): ?int
-    {
-        $value = $request[GiftItemIdentifier::OPTION_CODE] ?? null;
-        if (!is_int($value) && !is_string($value)) {
-            return null;
-        }
-
-        $ruleId = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-        return is_int($ruleId) ? $ruleId : null;
+        return is_array($fields) ? $this->pastGiftMark->ruleIdIn($fields) : null;
     }
 }

@@ -10,6 +10,9 @@
         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
     <default>
         <free_gift>
+            <general>
+                <enabled>1</enabled>
+            </general>
             <spent>
                 <include_tax>1</include_tax>
                 <subtract_discount>1</subtract_discount>

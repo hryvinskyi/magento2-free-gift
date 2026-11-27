@@ -41,13 +41,13 @@ interface GiftLineWriterInterface
     public function keepGiftLinesFree(Quote $quote): void;
 
     /**
-     * Remove a gift line, or a line added again from a past gift, together with the errors on the cart that no other
-     * line carries
+     * Remove a gift line, or a line that carries a past gift's mark, together with the errors on the cart that no
+     * other line carries
      *
      * The removal is the reconciliation's own, never the shopper's.
      *
      * @param Quote $quote Cart
-     * @param Item $line Gift line of the cart, or a line added again from a past gift
+     * @param Item $line Gift line of the cart, or a line that carries a past gift's mark
      * @return void
      */
     public function remove(Quote $quote, Item $line): void;

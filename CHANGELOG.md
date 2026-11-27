@@ -5,6 +5,27 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-11-27
+
+### Added
+- The setting `free_gift/general/enabled` (default Yes; default, website and store view scope). A store view where it
+  is No puts no gift line into a cart: every gift line leaves its carts without counting as declined, they store no
+  spent amount, and the gift comes back at the next totals collection once the setting is Yes again.
+- Past gift marks: `Model\PastGiftMark\CompositePastGiftMark` (`@api`) asks every mark registered in its `marks`
+  argument, in order, and the first that finds a past gift names its rule; this module registers its own mark,
+  `free_gift_rule_id`. Another module adds a mark with one item in its `di.xml`.
+
+### Changed
+- A request that carries a past gift's mark is refused before it becomes a cart line, with *<product name> was a free
+  gift of an earlier order. The cart adds its free gift again when it earns one.* A storefront reorder collects the
+  sentence for that item and adds the others, an admin reorder shows it and goes on, and a wish list keeps its entry.
+  The cart line option `free_gift_past_rule_id` is no longer written.
+- A product refused as a past gift stands for no cart line, so a flow that deletes the line of a refused product
+  after a failed add leaves a bought line of the same product alone.
+- The gift lines, the spent amount and the removal of a marked line read every registered mark, not only this
+  module's own.
+- Requires `hryvinskyi/magento2-free-gift-api` ^1.1.
+
 ## [1.0.1] - 2026-11-27
 
 ### Fixed

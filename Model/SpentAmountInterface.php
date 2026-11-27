@@ -20,8 +20,8 @@ interface SpentAmountInterface
     /**
      * Get the amount the address's lines spent towards the rule, as its totals were last collected
      *
-     * The lines counted are those the rule's actions accept, leaving out gift lines, lines added again from a past
-     * gift, and the lines inside a bundle.
+     * The lines counted are those the rule's actions accept, leaving out gift lines, lines that carry a past gift's
+     * mark, and the lines inside a bundle.
      * Each counts its row total, with or without tax as the website counts it, less its discount when the website
      * takes discounts off.
      *

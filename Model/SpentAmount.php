@@ -22,16 +22,16 @@ use Magento\SalesRule\Model\Rule;
  *
  * Every line of the address is offered to the rule's actions, the children of a configurable product included: such
  * a child carries no row total of its own, its parent does. The children of a bundle are left out, since the bundle
- * line carries their total. A gift line counts nothing, and neither does a line added again from a past gift by a
- * reorder or from a wish list: a gift is never earned on a line that was a gift. Each line's amount is turned into
- * whole minor units before it is added, so the sum holds no float rounding.
+ * line carries their total. A gift line counts nothing, and neither does a line that carries a past gift's mark: a
+ * gift is never earned on a line that was a gift. Each line's amount is turned into whole minor units before it is
+ * added, so the sum holds no float rounding.
  */
 class SpentAmount implements SpentAmountInterface
 {
     /**
      * @param SpentSettingsInterface $settings How the website counts the spent amount
      * @param GiftItemIdentifierInterface $giftItemIdentifier Tells gift lines from bought lines
-     * @param GiftBuyRequestInterface $giftBuyRequest Tells a line added again from a past gift
+     * @param GiftBuyRequestInterface $giftBuyRequest Tells a line that carries a past gift's mark
      * @param GiftEntitlement $giftEntitlement Turns money into minor units
      */
     public function __construct(
