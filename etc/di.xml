@@ -1,0 +1,87 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Hryvinskyi\FreeGiftApi\Api\GiftItemIdentifierInterface"
+                type="Hryvinskyi\FreeGift\Model\GiftItemIdentifier"/>
+    <preference for="Hryvinskyi\FreeGiftApi\Api\GiftRuleSkusInterface"
+                type="Hryvinskyi\FreeGift\Model\ResourceModel\GiftRuleSkus"/>
+    <preference for="Hryvinskyi\FreeGiftApi\Api\QuoteGiftStateInterface"
+                type="Hryvinskyi\FreeGift\Model\QuoteGiftState"/>
+    <preference for="Hryvinskyi\FreeGift\Api\QuoteGiftStateWriterInterface"
+                type="Hryvinskyi\FreeGift\Model\QuoteGiftState"/>
+    <preference for="Hryvinskyi\FreeGift\Model\AppliedGiftRulesInterface"
+                type="Hryvinskyi\FreeGift\Model\AppliedGiftRules"/>
+    <preference for="Hryvinskyi\FreeGift\Model\SpentAmountInterface"
+                type="Hryvinskyi\FreeGift\Model\SpentAmount"/>
+    <preference for="Hryvinskyi\FreeGift\Model\SpentSettingsInterface"
+                type="Hryvinskyi\FreeGift\Model\SpentSettings"/>
+    <preference for="Hryvinskyi\FreeGift\Model\GiftSkuListInterface"
+                type="Hryvinskyi\FreeGift\Model\GiftSkuList"/>
+    <preference for="Hryvinskyi\FreeGift\Domain\GiftLineFactoryInterface"
+                type="Hryvinskyi\FreeGift\Model\Domain\GiftLineFactoryAdapter"/>
+    <preference for="Hryvinskyi\FreeGift\Domain\DesiredGiftFactoryInterface"
+                type="Hryvinskyi\FreeGift\Model\Domain\DesiredGiftFactoryAdapter"/>
+    <preference for="Hryvinskyi\FreeGift\Domain\ReconciliationPlanFactoryInterface"
+                type="Hryvinskyi\FreeGift\Model\Domain\ReconciliationPlanFactoryAdapter"/>
+    <preference for="Hryvinskyi\FreeGift\Model\ReconciliationGuardInterface"
+                type="Hryvinskyi\FreeGift\Model\ReconciliationGuard"/>
+    <preference for="Hryvinskyi\FreeGift\Model\EarnedGiftsInterface"
+                type="Hryvinskyi\FreeGift\Model\EarnedGifts"/>
+    <preference for="Hryvinskyi\FreeGift\Model\GiftLineWriterInterface"
+                type="Hryvinskyi\FreeGift\Model\GiftLineWriter"/>
+    <preference for="Hryvinskyi\FreeGift\Model\GiftReconcilerInterface"
+                type="Hryvinskyi\FreeGift\Model\GiftReconciler"/>
+    <preference for="Hryvinskyi\FreeGift\Model\TotalsReconciliationInterface"
+                type="Hryvinskyi\FreeGift\Model\TotalsReconciliation"/>
+    <preference for="Hryvinskyi\FreeGift\Model\GiftBuyRequestInterface"
+                type="Hryvinskyi\FreeGift\Model\GiftBuyRequest"/>
+    <preference for="Hryvinskyi\FreeGift\Model\SalableGiftProductInterface"
+                type="Hryvinskyi\FreeGift\Model\SalableGiftProduct"/>
+
+    <type name="Magento\SalesRule\Model\Rule\Action\Discount\CalculatorFactory">
+        <arguments>
+            <argument name="discountRules" xsi:type="array">
+                <item name="free_gift_spent" xsi:type="string">Hryvinskyi\FreeGift\Model\Rule\Action\NoDiscountCalculator</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <type name="Magento\Quote\Model\Quote">
+        <plugin name="hryvinskyi_free_gift_reconcile_gifts"
+                type="Hryvinskyi\FreeGift\Plugin\ReconcileGiftsOnCollectTotals"/>
+        <plugin name="hryvinskyi_free_gift_refuse_gift_line_edit"
+                type="Hryvinskyi\FreeGift\Plugin\RefuseGiftLineEdit"/>
+        <plugin name="hryvinskyi_free_gift_keep_past_gift_apart"
+                type="Hryvinskyi\FreeGift\Plugin\KeepPastGiftApart"/>
+    </type>
+    <type name="Magento\Quote\Model\QuoteRepository\SaveHandler">
+        <plugin name="hryvinskyi_free_gift_mark_repository_save"
+                type="Hryvinskyi\FreeGift\Plugin\MarkQuoteRepositorySave"/>
+    </type>
+    <type name="Magento\OfflineShipping\Model\SalesRule\Calculator">
+        <plugin name="hryvinskyi_free_gift_gift_line_ships_free"
+                type="Hryvinskyi\FreeGift\Plugin\GiftLineShipsFree"/>
+    </type>
+    <type name="Magento\Quote\Model\Quote\Address\FreeShippingInterface">
+        <plugin name="hryvinskyi_free_gift_gift_lines_ship_free"
+                type="Hryvinskyi\FreeGift\Plugin\GiftLineShipsFree"/>
+    </type>
+
+    <type name="Hryvinskyi\FreeGift\Model\QuoteGiftState">
+        <arguments>
+            <argument name="serializer" xsi:type="object">Magento\Framework\Serialize\Serializer\Json</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\FreeGift\Model\GiftBuyRequest">
+        <arguments>
+            <argument name="serializer" xsi:type="object">Magento\Framework\Serialize\Serializer\Json</argument>
+        </arguments>
+    </type>
+</config>

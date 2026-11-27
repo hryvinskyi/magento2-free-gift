@@ -1,0 +1,29 @@
+<?php
+
+namespace Magento\Catalog\Model\Product\Configuration\Item;
+
+/**
+ * The platform's item interface with the option lookup typed as its implementations behave: the cart line, the cart
+ * address line and the wish list item all answer null for an option they do not carry.
+ */
+interface ItemInterface
+{
+    /**
+     * @param string $code
+     * @return \Magento\Catalog\Model\Product\Configuration\Item\Option\OptionInterface|null
+     */
+    public function getOptionByCode($code);
+}
+
+namespace Magento\Catalog\Model\Product\Configuration\Item\Option;
+
+/**
+ * Declared here so that the option lookup above resolves its return type while the stubs are checked.
+ */
+interface OptionInterface
+{
+    /**
+     * @return mixed
+     */
+    public function getValue();
+}

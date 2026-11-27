@@ -1,0 +1,15 @@
+<?php
+
+namespace Magento\Quote\Model\Quote\Item;
+
+/**
+ * The platform's cart line with the parent lookup typed as it behaves: a line that is not the child of another line
+ * answers null.
+ */
+abstract class AbstractItem
+{
+    /**
+     * @return \Magento\Quote\Model\Quote\Item\AbstractItem|null
+     */
+    public function getParentItem();
+}

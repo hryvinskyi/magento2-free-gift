@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="hryvinskyi_free_gift_rule_sku" resource="default" engine="innodb" comment="Free Gift Rule SKUs">
+        <column xsi:type="int" name="rule_id" unsigned="true" nullable="false" comment="Cart price rule ID"/>
+        <column xsi:type="varchar" name="sku" nullable="false" length="64" comment="Gift SKU"/>
+        <column xsi:type="smallint" name="position" unsigned="true" nullable="false" default="0"
+                comment="Position of the SKU in the rule's list"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="rule_id"/>
+            <column name="sku"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="HRYVINSKYI_FREE_GIFT_RULE_SKU_RULE_ID_SALESRULE_RULE_ID"
+                    table="hryvinskyi_free_gift_rule_sku" column="rule_id"
+                    referenceTable="salesrule" referenceColumn="rule_id" onDelete="CASCADE"/>
+        <index referenceId="HRYVINSKYI_FREE_GIFT_RULE_SKU_RULE_ID_POSITION" indexType="btree">
+            <column name="rule_id"/>
+            <column name="position"/>
+        </index>
+    </table>
+    <table name="quote" resource="checkout" comment="Sales Flat Quote">
+        <column xsi:type="text" name="free_gift_state" nullable="true"
+                comment="Free gift state: spent amount per gift rule and declined gift rules"/>
+    </table>
+</schema>

@@ -1,0 +1,16 @@
+parameters:
+    level: 10
+    paths:
+        - .
+    excludePaths:
+        - vendor (?)
+    bootstrapFiles:
+        - ../../../../vendor/autoload.php
+        - ../../../../dev/tests/integration/framework/autoload.php
+    stubFiles:
+        - Test/phpstan/stubs/ItemInterface.stub
+        - Test/phpstan/stubs/AbstractItem.stub
+        - Test/phpstan/stubs/RuleAbstractModel.stub
+    scanDirectories:
+        - ../../../../generated/code
+        - ../../../../dev/tests/integration/framework

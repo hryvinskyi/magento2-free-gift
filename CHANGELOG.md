@@ -1,0 +1,46 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-11-27
+
+### Added
+- The cart price rule action `free_gift_spent` ("Free gift for every X spent"): the rule engine applies such a rule
+  with every native check and takes nothing off the lines. Discount Amount is the gifts per step, Discount Qty Step
+  the amount to spend per step and Maximum Qty Discount is Applied To the most gifts (empty for no limit).
+- The table `hryvinskyi_free_gift_rule_sku` with the gift SKUs of each cart price rule in their order; the SKUs are
+  deleted with their rule. They are read once per request and replaced in one transaction.
+- Saving a cart price rule with `free_gift_skus` (a text with one SKU per comma or line, or a list) replaces its gift
+  SKUs; an empty value removes them, and a save without the key keeps them.
+- The cart column `free_gift_state` with the amount spent towards each gift rule and the declined gift rules.
+- The settings **Include Tax** and **Subtract Discounts** of the spent amount, per website, both on by default.
+- The amount spent towards a gift rule: the base row totals of the lines the rule's actions accept, without gift
+  lines, bundle children and lines added again from a past gift, with or without tax and less discounts as the
+  website's settings say. Amounts are compared in whole hundredths of the base currency.
+- A cart earns a rule's gifts for every whole step of spending, up to the rule's maximum.
+- The gift lines of a cart are planned against the gifts it earns: missing gifts are added at price 0, quantities set
+  to the earned ones, and lines nobody earns, lines of a declined rule and repeated lines of one gift are removed.
+  A gift line ships free and never merges with a bought line of the same product; the order item keeps the rule id in
+  its buy request.
+- The gift rules of a cart address are read from the rules its totals collection already loaded; a rule counts as
+  applied when the latest collection applied it to one of the address's lines.
+- A gift whose product is missing, disabled, outside the cart's website or not salable is skipped without a message;
+  a gift line whose product can no longer be sold, or that carries an error, is removed.
+- A cart whose gift lines already match costs no second totals collection, no product load and no save; a changed
+  cart is collected a second time, once, and saved unless the flow that holds it saves it right after.
+- A gift line the shopper removes, in the storefront, through the web APIs or in the admin order form, declines the
+  gift for that cart; a gift line the reconciliation removes itself is no decline.
+- A guest cart merged into the customer's cart at login hands its declined gifts over.
+- A cart line added again from a past gift (a reorder, a wish list move) is removed rather than charged, and counts
+  nothing towards the spent amount; the cart gets its own gift line when it earns one.
+- A product added with the buy request of a past gift gets a line of its own, so a reorder of an order holding both a
+  bought unit and the gift of one product keeps the bought unit at its price.
+- A cart shipped to several addresses earns no gift: its gift lines leave it and it stores no spent amount.
+- The stored spent amount covers only the gift rules that apply to the cart, and a cart without lines stores none.
+- A gift line cannot be edited into another line: the edit is refused with an error and the cart stays as it was.
+- A gift rule whose spend per step holds pence is refused on save, since the step is stored as a whole number.
+- An unsellable gift is found by one indexed stock lookup before any product load, and is not asked about again in
+  the same request.

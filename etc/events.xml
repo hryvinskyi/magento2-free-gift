@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="salesrule_rule_save_before">
+        <observer name="hryvinskyi_free_gift_refuse_gift_rule_step_with_pence"
+                  instance="Hryvinskyi\FreeGift\Observer\RefuseGiftRuleStepWithPence"/>
+    </event>
+    <event name="salesrule_rule_save_after">
+        <observer name="hryvinskyi_free_gift_save_rule_gift_skus"
+                  instance="Hryvinskyi\FreeGift\Observer\SaveRuleGiftSkus"/>
+    </event>
+    <event name="sales_quote_remove_item">
+        <observer name="hryvinskyi_free_gift_remember_declined_gift"
+                  instance="Hryvinskyi\FreeGift\Observer\RememberDeclinedGift"/>
+    </event>
+    <event name="sales_quote_merge_after">
+        <observer name="hryvinskyi_free_gift_keep_declines_on_merge"
+                  instance="Hryvinskyi\FreeGift\Observer\KeepDeclinesOnMerge"/>
+    </event>
+</config>

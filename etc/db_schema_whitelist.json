@@ -1,0 +1,21 @@
+{
+    "hryvinskyi_free_gift_rule_sku": {
+        "column": {
+            "rule_id": true,
+            "sku": true,
+            "position": true
+        },
+        "index": {
+            "HRYVINSKYI_FREE_GIFT_RULE_SKU_RULE_ID_POSITION": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "HRYVINSKYI_FREE_GIFT_RULE_SKU_RULE_ID_SALESRULE_RULE_ID": true
+        }
+    },
+    "quote": {
+        "column": {
+            "free_gift_state": true
+        }
+    }
+}

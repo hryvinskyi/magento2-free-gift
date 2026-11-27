@@ -1,0 +1,33 @@
+<?php
+
+namespace Magento\Rule\Model;
+
+/**
+ * The platform's rule model with the actions typed as they behave: a cart price rule keeps its actions as a condition
+ * combination, a catalog rule as an action collection.
+ */
+abstract class AbstractModel
+{
+    /**
+     * @return \Magento\Rule\Model\Action\Collection|\Magento\Rule\Model\Condition\Combine
+     */
+    public function getActions();
+}
+
+namespace Magento\Rule\Model\Action;
+
+/**
+ * Declared here so that the actions lookup above resolves its return type while the stubs are checked.
+ */
+class Collection
+{
+}
+
+namespace Magento\Rule\Model\Condition;
+
+/**
+ * Declared here so that the actions lookup above resolves its return type while the stubs are checked.
+ */
+class Combine
+{
+}
