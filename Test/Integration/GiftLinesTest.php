@@ -11,6 +11,8 @@ namespace Hryvinskyi\FreeGift\Test\Integration;
 
 use Hryvinskyi\FreeGiftApi\Api\GiftRuleActionInterface;
 use Hryvinskyi\FreeGiftApi\Api\QuoteGiftStateInterface;
+use Magento\Catalog\Api\ProductRepositoryInterface;
+use Magento\Catalog\Model\Product;
 use Magento\Catalog\Test\Fixture\Product as ProductFixture;
 use Magento\CatalogInventory\Api\StockRegistryInterface;
 use Magento\Checkout\Api\Data\TotalsInformationInterface;
@@ -21,6 +23,7 @@ use Magento\Checkout\Test\Fixture\SetGuestEmail as SetGuestEmailFixture;
 use Magento\Checkout\Test\Fixture\SetPaymentMethod as SetPaymentMethodFixture;
 use Magento\Checkout\Test\Fixture\SetShippingAddress as SetShippingAddressFixture;
 use Magento\Quote\Api\Data\AddressInterface;
+use Magento\Quote\Model\Quote;
 use Magento\Quote\Model\Quote\Item;
 use Magento\Quote\Test\Fixture\AddProductToCart as AddProductToCartFixture;
 use Magento\Quote\Test\Fixture\GuestCart as GuestCartFixture;
@@ -415,6 +418,36 @@ class GiftLinesTest extends TestCase
             TotalsInformationManagementInterface::class,
             $objectManager->get(TotalsInformationManagementInterface::class)
         )->calculate($cartId, $totalsInformation);
+    }
+
+    /**
+     * A cart whose totals are collected before it has any address earns no gift on that collection, and the
+     * collection completes: no address had its discount collected, so no rule was read for the cart.
+     *
+     * @return void
+     */
+    #[
+        DataFixture(ProductFixture::class, self::GIFT, 'gift'),
+        DataFixture(ProductFixture::class, self::TEN_POUNDS, 'product'),
+        DataFixture(RuleFixture::class, self::GIFT_RULE, 'gift_rule'),
+    ]
+    public function testACartWithoutAddressesCollectsItsTotalsWithoutAGift(): void
+    {
+        $objectManager = Bootstrap::getObjectManager();
+        $quote = $this->object(Quote::class, $objectManager->create(Quote::class));
+        $quote->setStoreId(1);
+        $products = $this->object(
+            ProductRepositoryInterface::class,
+            $objectManager->get(ProductRepositoryInterface::class)
+        );
+        $product = $this->object(Product::class, $products->get($this->fixtureValue('product', 'sku')));
+        $quote->addProduct($product, 7);
+        self::assertSame([], $quote->getAllAddresses(), 'The cart starts without an address.');
+
+        $quote->collectTotals();
+
+        self::assertSame([], $this->giftLines($quote));
+        self::assertCount(1, $this->boughtLines($quote));
     }
 
     /**

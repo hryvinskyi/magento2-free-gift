@@ -37,10 +37,12 @@ class AppliedGiftRules implements AppliedGiftRulesInterface
      *
      * An address without lines is skipped before the validator is asked: the discount total does not set the
      * validator up for such an address, so the validator may still hold another cart's website, group and coupon.
+     * A validator that no discount total set up in this request has no website and reads no rule: a cart collected
+     * before it holds an address gives none to the discount total.
      */
     public function forAddress(Address $address): array
     {
-        if ($address->getAllItems() === []) {
+        if ($address->getAllItems() === [] || !is_numeric($this->validator->getData('website_id'))) {
             return [];
         }
 
