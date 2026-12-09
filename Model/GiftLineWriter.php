@@ -27,6 +27,9 @@ use Magento\Quote\Model\Quote\Item;
  *
  * The totals collection runs inside the shopper's own add, update and checkout actions: a gift that cannot be added
  * leaves no exception, no message and no error behind.
+ *
+ * A cart is given one gift once per request, however many objects hold the cart: the second object reads the cart's
+ * lines as they were before the first object added the gift, so without that memory both would add it.
  */
 class GiftLineWriter implements GiftLineWriterInterface
 {
@@ -35,12 +38,14 @@ class GiftLineWriter implements GiftLineWriterInterface
      * @param DataObjectFactory $dataObjectFactory Creates the buy request of a gift line
      * @param ReconciliationGuardInterface $guard Marks the removals as the reconciliation's own
      * @param GiftItemIdentifierInterface $giftItemIdentifier Tells gift lines from bought lines
+     * @param GiftsAddedInRequestInterface $giftsAddedInRequest Knows the gifts the cart was given in this request
      */
     public function __construct(
         private readonly SalableGiftProductInterface $salableGiftProduct,
         private readonly DataObjectFactory $dataObjectFactory,
         private readonly ReconciliationGuardInterface $guard,
-        private readonly GiftItemIdentifierInterface $giftItemIdentifier
+        private readonly GiftItemIdentifierInterface $giftItemIdentifier,
+        private readonly GiftsAddedInRequestInterface $giftsAddedInRequest
     ) {
     }
 
@@ -128,7 +133,8 @@ class GiftLineWriter implements GiftLineWriterInterface
     }
 
     /**
-     * Add an earned gift as a new line at no charge, when its product can be sold
+     * Add an earned gift as a new line at no charge, when its product can be sold and the cart has not been given it
+     * earlier in this request
      *
      * @param Quote $quote Cart
      * @param DesiredGift $gift Earned gift
@@ -136,6 +142,11 @@ class GiftLineWriter implements GiftLineWriterInterface
      */
     private function add(Quote $quote, DesiredGift $gift): bool
     {
+        $cartId = is_numeric($quote->getId()) ? (int)$quote->getId() : null;
+        if ($cartId !== null && $this->giftsAddedInRequest->has($cartId, $gift->ruleId(), $gift->sku())) {
+            return false;
+        }
+
         $product = $this->salableGiftProduct->forCart($quote, $gift->sku());
         if ($product === null) {
             return false;
@@ -165,6 +176,9 @@ class GiftLineWriter implements GiftLineWriterInterface
 
         $line->setCustomPrice(0);
         $line->setOriginalCustomPrice(0);
+        if ($cartId !== null) {
+            $this->giftsAddedInRequest->remember($cartId, $gift->ruleId(), $gift->sku());
+        }
 
         return true;
     }

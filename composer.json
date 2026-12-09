@@ -2,7 +2,7 @@
     "name": "hryvinskyi/magento2-free-gift",
     "description": "Free gift for every step of spending: a cart price rule action that adds the rule's gift products to the cart at no charge, stores the spent amount on the cart and keeps the gift lines in line with what the cart earns.",
     "type": "magento2-module",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "license": "MIT",
     "authors": [
         {

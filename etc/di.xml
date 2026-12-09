@@ -36,6 +36,8 @@
                 type="Hryvinskyi\FreeGift\Model\EarnedGifts"/>
     <preference for="Hryvinskyi\FreeGift\Model\GiftLineWriterInterface"
                 type="Hryvinskyi\FreeGift\Model\GiftLineWriter"/>
+    <preference for="Hryvinskyi\FreeGift\Model\GiftsAddedInRequestInterface"
+                type="Hryvinskyi\FreeGift\Model\GiftsAddedInRequest"/>
     <preference for="Hryvinskyi\FreeGift\Model\GiftReconcilerInterface"
                 type="Hryvinskyi\FreeGift\Model\GiftReconciler"/>
     <preference for="Hryvinskyi\FreeGift\Model\TotalsReconciliationInterface"

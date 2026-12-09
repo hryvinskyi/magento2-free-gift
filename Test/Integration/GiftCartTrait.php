@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\FreeGift\Test\Integration;
 
+use Hryvinskyi\FreeGift\Model\GiftsAddedInRequestInterface;
 use Hryvinskyi\FreeGift\Model\SalableGiftProductInterface;
 use Hryvinskyi\FreeGiftApi\Api\GiftItemIdentifierInterface;
 use Magento\Framework\DataObject;
@@ -192,11 +193,12 @@ trait GiftCartTrait
     }
 
     /**
-     * Start what a later request would start with: the sales rules read afresh, and no gift remembered as unsellable
+     * Start what a later request would start with: the sales rules read afresh, no gift remembered as unsellable and
+     * no gift remembered as given
      *
      * The shared sales rule validator keeps the rules it read for an address for the rest of the request, so a rule
      * activated after a collection is seen only by a later request; a gift found unsellable is not asked about again
-     * in the same request either.
+     * in the same request either, and a gift already given to a cart is not given again.
      *
      * @return void
      */
@@ -205,6 +207,8 @@ trait GiftCartTrait
         $objectManager = Bootstrap::getObjectManager();
         $this->object(Validator::class, $objectManager->get(Validator::class))->_resetState();
         $this->object(ResetAfterRequestInterface::class, $objectManager->get(SalableGiftProductInterface::class))
+            ->_resetState();
+        $this->object(ResetAfterRequestInterface::class, $objectManager->get(GiftsAddedInRequestInterface::class))
             ->_resetState();
     }
 
