@@ -2,7 +2,7 @@
     "name": "hryvinskyi/magento2-free-gift",
     "description": "Free gift for every step of spending: a cart price rule action that adds the rule's gift products to the cart at no charge, stores the spent amount on the cart and keeps the gift lines in line with what the cart earns.",
     "type": "magento2-module",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "license": "MIT",
     "authors": [
         {
@@ -21,6 +21,11 @@
         "magento/module-catalog-inventory": "*",
         "magento/module-offline-shipping": "*",
         "magento/module-store": "*"
+    },
+    "suggest": {
+        "hryvinskyi/magento2-free-gift-admin-ui": "The admin side: the rule action with its gift SKUs, and the settings",
+        "hryvinskyi/magento2-free-gift-frontend": "The storefront side: the gift goal of the cart progress bar and the badge of a gift line",
+        "hryvinskyi/magento2-free-gift-import-amasty": "Imports the setup of Amasty Free Gift and Free Bar"
     },
     "autoload": {
         "files": [
