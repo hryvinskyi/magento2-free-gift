@@ -14,7 +14,7 @@ use Hryvinskyi\FreeGift\Model\GiftReconciler;
 use Hryvinskyi\FreeGift\Model\TotalsReconciliation;
 use Hryvinskyi\FreeGift\Plugin\ReconcileGiftsOnCollectTotals;
 use Hryvinskyi\FreeGift\Test\Integration\Counting\CountingProductRepository;
-use Hryvinskyi\FreeGift\Test\Integration\Counting\CountingQuoteRepository;
+use Hryvinskyi\FreeGift\Test\Integration\Counting\CountingQuoteResource;
 use Hryvinskyi\FreeGift\Test\Integration\Counting\CountingTotalsCollector;
 use Hryvinskyi\FreeGiftApi\Api\GiftRuleActionInterface;
 use Magento\Catalog\Model\ProductRepository;
@@ -23,7 +23,7 @@ use Magento\Checkout\Test\Fixture\SetBillingAddress as SetBillingAddressFixture;
 use Magento\Checkout\Test\Fixture\SetDeliveryMethod as SetDeliveryMethodFixture;
 use Magento\Checkout\Test\Fixture\SetShippingAddress as SetShippingAddressFixture;
 use Magento\Quote\Model\Quote\TotalsCollector;
-use Magento\Quote\Model\QuoteRepository;
+use Magento\Quote\Model\ResourceModel\Quote as QuoteResource;
 use Magento\Quote\Test\Fixture\AddProductToCart as AddProductToCartFixture;
 use Magento\Quote\Test\Fixture\GuestCart as GuestCartFixture;
 use Magento\SalesRule\Test\Fixture\Rule as RuleFixture;
@@ -84,10 +84,10 @@ class SteadyStateTest extends TestCase
             $objectManager->create(CountingProductRepository::class)
         );
         $products->watchedSku = $this->fixtureValue('gift', 'sku');
-        $carts = $this->object(CountingQuoteRepository::class, $objectManager->create(CountingQuoteRepository::class));
+        $carts = $this->object(CountingQuoteResource::class, $objectManager->create(CountingQuoteResource::class));
         $objectManager->addSharedInstance($collector, TotalsCollector::class);
         $objectManager->addSharedInstance($products, ProductRepository::class);
-        $objectManager->addSharedInstance($carts, QuoteRepository::class);
+        $objectManager->addSharedInstance($carts, QuoteResource::class);
         foreach (
             [ReconcileGiftsOnCollectTotals::class, TotalsReconciliation::class, GiftReconciler::class, GiftLineWriter::class]
             as $className

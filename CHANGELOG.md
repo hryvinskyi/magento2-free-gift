@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.3] - 2026-12-16
+
+### Fixed
+- A line already in the cart keeps its price when the next add earns a gift. The cart was saved through the cart
+  repository when its gift lines changed and again by the storefront's add. The second save took the product options
+  the first one left on the lines for an update, and replaced a configurable line with a new one after the totals
+  were collected, so that line showed no price until the next collection while the cart's totals were right. The
+  cart is now saved through its resource model.
+
 ## [1.1.2] - 2026-12-09
 
 ### Fixed

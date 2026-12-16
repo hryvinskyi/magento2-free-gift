@@ -9,13 +9,13 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\FreeGift\Test\Integration\Counting;
 
-use Magento\Quote\Api\Data\CartInterface;
-use Magento\Quote\Model\QuoteRepository;
+use Magento\Framework\Model\AbstractModel;
+use Magento\Quote\Model\ResourceModel\Quote;
 
 /**
- * The platform's cart repository, counting the carts it saves
+ * The platform's cart resource model, counting the carts it saves
  */
-class CountingQuoteRepository extends QuoteRepository
+class CountingQuoteResource extends Quote
 {
     /**
      * @var int Saves run
@@ -25,13 +25,14 @@ class CountingQuoteRepository extends QuoteRepository
     /**
      * Count the save, then save the cart
      *
-     * @param CartInterface $quote Cart
-     * @return void
+     * @param AbstractModel $object Cart
+     * @return $this
      */
-    public function save(CartInterface $quote)
+    public function save(AbstractModel $object)
     {
         ++$this->saves;
+        parent::save($object);
 
-        parent::save($quote);
+        return $this;
     }
 }

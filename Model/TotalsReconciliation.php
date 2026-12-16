@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace Hryvinskyi\FreeGift\Model;
 
-use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Model\Quote;
+use Magento\Quote\Model\ResourceModel\Quote as QuoteResource;
 
 /**
  * Collects a cart's totals a second time when its gift lines changed, and saves the change
@@ -25,6 +25,10 @@ use Magento\Quote\Model\Quote;
  *   not add the gift again on every request. It is not saved when it has no id yet (the flow that creates it saves
  *   it), when it is flagged to recollect its totals on load (the load saves it right after), or when the collection
  *   runs inside the cart repository's own save.
+ * - It is saved as it stands, through its resource model. The cart repository's save leaves every line's product
+ *   options on the line, and a later repository save in the same request, such as the storefront's own after an add,
+ *   takes them for a request to update the line: it may replace the line with a new one, after the totals are
+ *   collected, so the new line would be stored without its price.
  * - A cart whose gift lines already match costs nothing more: no second collection and no save.
  */
 class TotalsReconciliation implements TotalsReconciliationInterface
@@ -33,13 +37,13 @@ class TotalsReconciliation implements TotalsReconciliationInterface
      * @param GiftReconcilerInterface $giftReconciler Reconciles the gift lines
      * @param GiftLineWriterInterface $giftLineWriter Keeps the gift lines at no charge
      * @param ReconciliationGuardInterface $guard Marks the cart as being reconciled, knows the repository's save
-     * @param CartRepositoryInterface $cartRepository Saves the changed cart
+     * @param QuoteResource $quoteResource Saves the changed cart
      */
     public function __construct(
         private readonly GiftReconcilerInterface $giftReconciler,
         private readonly GiftLineWriterInterface $giftLineWriter,
         private readonly ReconciliationGuardInterface $guard,
-        private readonly CartRepositoryInterface $cartRepository
+        private readonly QuoteResource $quoteResource
     ) {
     }
 
@@ -71,7 +75,7 @@ class TotalsReconciliation implements TotalsReconciliationInterface
             $quote->collectTotals();
 
             if ($this->mustSave($quote)) {
-                $this->cartRepository->save($quote);
+                $this->quoteResource->save($quote);
             }
         });
     }
